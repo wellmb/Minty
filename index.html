@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minty — Смузи из натуральных фруктов</title>
-<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&amp;output=webp&amp;w=2048&amp;q=85&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png">
-<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&amp;output=webp&amp;w=2048&amp;q=85&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png">
-<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&amp;output=webp&amp;w=2048&amp;q=85&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png">
-<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&amp;output=webp&amp;w=2048&amp;q=85&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png">
+<link rel="preload" as="image" href="images/berry.png">
+<link rel="preload" as="image" href="images/kiwi.png">
+<link rel="preload" as="image" href="images/banana.png">
+<link rel="preload" as="image" href="images/strawberry.png">
 <style>
 @font-face {
   font-family: Poppins;
@@ -425,10 +425,10 @@ html.is-mobile .arrow svg {
 <script>
 (function () {
   var SRC = [
-    "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png",
-    "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png",
-    "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png",
-    "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png"
+    "images/berry.png",
+    "images/kiwi.png",
+    "images/banana.png",
+    "images/strawberry.png"
   ];
 
   var FLAVORS = [
@@ -523,7 +523,7 @@ html.is-mobile .arrow svg {
   function reduced() { return reduceQ.matches; }
 
   function sheetUrl(src) {
-    return "https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=" + encodeURIComponent(src);
+    return src;
   }
 
   function num(n) {
