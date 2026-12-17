@@ -71,6 +71,7 @@
   --n: clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
   --u: 1px;
   --fy: 0px;
+  --bottle-scale: 1.09;
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   color: #fff;
   font-family: Poppins, system-ui, sans-serif;
@@ -170,6 +171,15 @@ a:hover { opacity: 0.78; }
 .bit {
   position: absolute;
   background-repeat: no-repeat;
+}
+
+.shot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  pointer-events: none;
 }
 
 .bit {
@@ -436,33 +446,13 @@ html.is-mobile .arrow svg {
       name: "Ягода",
       color: "#C2B0DC",
       src: SRC[0],
-      crops: [[233, 60, 598, 917], [1209, 272, 569, 573], [265, 1230, 579, 572], [1192, 1192, 626, 641]],
-      bottle: [518, 138, 372],
-      pieces: [
-        [2, 383, 178, 104, 0, 0, "fruit"],
-        [3, 960, 232, 118, 0, 0, "fruit"],
-        [1, 295, 478, 129, -8, 0, "fruit"],
-        [1, 1247, 455, 123, 15, 0, "fruit"],
-        [2, 968, 590, 110, 30, 0, "fruit"],
-        [1, -15, 590, 255, 0, 0, "corner"],
-        [3, 1282, 40, 200, 0, 0, "corner"]
-      ]
+      crops: [[233, 60, 598, 917], [1209, 272, 569, 573], [265, 1230, 579, 572], [1192, 1192, 626, 641]]
     },
     {
       name: "Киви",
       color: "#B4D58A",
       src: SRC[1],
-      crops: [[217, 90, 610, 874], [1204, 257, 619, 601], [250, 1197, 619, 522], [1200, 1186, 633, 650]],
-      bottle: [504, 135, 403],
-      pieces: [
-        [2, 376, 170, 144, -150, 1, "fruit"],
-        [3, 960, 228, 152, 0, 0, "fruit"],
-        [1, 303, 460, 168, 0, 0, "fruit"],
-        [2, 1187, 462, 148, -25, 0, "fruit"],
-        [2, 946, 606, 150, 10, 1, "fruit"],
-        [1, -10, 575, 260, 0, 0, "corner"],
-        [3, 1285, 30, 200, 0, 0, "corner"]
-      ]
+      crops: [[217, 90, 610, 874], [1204, 257, 619, 601], [250, 1197, 619, 522], [1200, 1186, 633, 650]]
     },
     {
       name: "Банан",
@@ -484,17 +474,7 @@ html.is-mobile .arrow svg {
       name: "Клубника",
       color: "#F2AFC0",
       src: SRC[3],
-      crops: [[226, 88, 594, 887], [1190, 216, 561, 653], [257, 1168, 604, 662], [1240, 1169, 632, 686]],
-      bottle: [512, 135, 386],
-      pieces: [
-        [1, 372, 142, 128, 0, 0, "fruit"],
-        [2, 955, 225, 117, 20, 0, "fruit"],
-        [3, 290, 455, 140, -10, 0, "fruit"],
-        [3, 1250, 432, 135, 15, 0, "fruit"],
-        [2, 962, 558, 146, -15, 0, "fruit"],
-        [1, -10, 555, 245, 0, 0, "corner"],
-        [1, 1285, 35, 200, 20, 0, "corner"]
-      ]
+      crops: [[226, 88, 594, 887], [1190, 216, 561, 653], [257, 1168, 604, 662], [1240, 1169, 632, 686]]
     }
   ];
 
@@ -530,13 +510,63 @@ html.is-mobile .arrow svg {
     return Math.round(n * 10000) / 10000;
   }
 
-  function paintCrop(node, url, crop, targetW) {
-    var bx = crop[0], by = crop[1], bw = crop[2], bh = crop[3];
-    var s = targetW / bw;
-    node.style.backgroundImage = 'url("' + url + '")';
-    node.style.backgroundSize = "calc(" + num(2048 * s) + " * var(--u)) calc(" + num(2048 * s) + " * var(--u))";
-    node.style.backgroundPosition = "calc(" + num(-bx * s) + " * var(--u)) calc(" + num(-by * s) + " * var(--u))";
-    return bh * s;
+  var TEMPLATE = FLAVORS[2];
+  var spriteURL = Object.create(null);
+  var sheets = Object.create(null);
+
+  function frameCrop(crop, aspect) {
+    var x = crop[0], y = crop[1], w = crop[2], h = crop[3];
+    var cx = x + w / 2, cy = y + h / 2;
+    if (w / h > aspect) w = h * aspect;
+    else h = w / aspect;
+    w = Math.round(w);
+    h = Math.round(h);
+    x = Math.round(cx - w / 2);
+    y = Math.round(cy - h / 2);
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x + w > 2048) x = 2048 - w;
+    if (y + h > 2048) y = 2048 - h;
+    return [x, y, w, h];
+  }
+
+  function cropURL(img, crop) {
+    var key = crop.join(",");
+    if (!spriteURL[img.src]) spriteURL[img.src] = Object.create(null);
+    if (spriteURL[img.src][key]) return spriteURL[img.src][key];
+    var canvas = document.createElement("canvas");
+    canvas.width = crop[2];
+    canvas.height = crop[3];
+    canvas.getContext("2d").drawImage(img, crop[0], crop[1], crop[2], crop[3], 0, 0, crop[2], crop[3]);
+    spriteURL[img.src][key] = canvas.toDataURL("image/png");
+    return spriteURL[img.src][key];
+  }
+
+  function shot(img, crop) {
+    var node = document.createElement("img");
+    node.className = "shot";
+    node.alt = "";
+    node.draggable = false;
+    node.src = cropURL(img, crop);
+    return node;
+  }
+
+  function bottleScale() {
+    var value = parseFloat(getComputedStyle(root).getPropertyValue("--bottle-scale"));
+    return value > 0 ? value : 1;
+  }
+
+  function bottleBox() {
+    var b = TEMPLATE.bottle;
+    var crop = TEMPLATE.crops[0];
+    var aspect = crop[3] / crop[2];
+    var sc = bottleScale();
+    var w = Math.round(b[2] * sc);
+    var fullH = b[2] * aspect;
+    var h = Math.round(fullH * sc);
+    var cx = b[0] + b[2] / 2;
+    var cy = b[1] + fullH / 2;
+    return [Math.round(cx - w / 2), Math.round(cy - h / 2), w, h];
   }
 
   function addBox(parent, cls, x, y, w, h) {
@@ -581,14 +611,15 @@ html.is-mobile .arrow svg {
         addBox(layers.shadow, "shadow", sh[0] - sh[2] / 2, sh[1] - sh[3] / 2, sh[2], sh[3]);
       });
 
-      var b = flavor.bottle;
-      var bh = paintCrop(document.createElement("div"), url, flavor.crops[0], b[2]);
-      var bottle = addBox(layers.bottle, "bottle", b[0], b[1], b[2], bh);
-      paintCrop(bottle, url, flavor.crops[0], b[2]);
+      var sheet = sheets[url];
+      var box = bottleBox();
+      var aspect = TEMPLATE.crops[0][2] / TEMPLATE.crops[0][3];
+      var bottle = addBox(layers.bottle, "bottle", box[0], box[1], box[2], box[3]);
+      bottle.appendChild(shot(sheet, frameCrop(flavor.crops[0], aspect)));
 
-      flavor.pieces.forEach(function (piece) {
-        var crop = flavor.crops[piece[0]];
-        var h = crop[3] * (piece[3] / crop[2]);
+      TEMPLATE.pieces.forEach(function (piece) {
+        var slot = TEMPLATE.crops[piece[0]];
+        var h = Math.round(slot[3] * (piece[3] / slot[2]));
         var outer = addBox(layers[piece[6]], "piece", piece[1], piece[2], piece[3], h);
         if (piece[5]) outer.style.transform = "scaleX(-1)";
         if (piece[6] === "corner") outer.style.filter = "blur(calc(9 * var(--u)))";
@@ -597,7 +628,7 @@ html.is-mobile .arrow svg {
         bit.style.setProperty("--rot", piece[4] + "deg");
         bit.style.animationDuration = (3.2 + Math.random() * 1.8).toFixed(3) + "s";
         bit.style.animationDelay = (-Math.random() * 4).toFixed(3) + "s";
-        paintCrop(bit, url, crop, piece[3]);
+        bit.appendChild(shot(sheet, flavor.crops[piece[0]]));
         outer.appendChild(bit);
       });
 
@@ -854,8 +885,19 @@ html.is-mobile .arrow svg {
     });
   }
 
-  build();
-  boot();
+  var pending = SRC.length;
+  SRC.forEach(function (url) {
+    var img = new Image();
+    img.onload = function () {
+      sheets[url] = img;
+      pending -= 1;
+      if (pending === 0) {
+        build();
+        boot();
+      }
+    };
+    img.src = url;
+  });
 
   document.querySelector(".arrow.prev").addEventListener("click", function () {
     markInteraction();
